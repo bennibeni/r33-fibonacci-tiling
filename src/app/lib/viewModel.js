@@ -5,7 +5,13 @@ import { applyTransforms, degToRad, pointsToPath, sampleArc } from "./geometry";
 import { getSeriesMode } from "./seriesModes";
 
 function mapArcToRenderArc(arc, transforms) {
-  const rawPoints = sampleArc(arc.center, arc.radius, arc.startAngle, arc.endAngle, 32);
+  const rawPoints = sampleArc(
+    arc.center,
+    arc.radius,
+    arc.startAngle,
+    arc.endAngle,
+    32,
+  );
   const points = rawPoints.map((point) => applyTransforms(point, transforms));
   const start = points[0] || applyTransforms(arc.start, transforms);
   const end = points[points.length - 1] || applyTransforms(arc.end, transforms);
@@ -37,7 +43,12 @@ export function buildR33ViewModel(options = {}) {
   const sequence = buildBenSequence(termCount, q);
   const raw = buildBenArcs(sequence, unit);
 
-  const fit = computeViewportFit(raw.bounds, viewportWidth, viewportHeight, fitPadding);
+  const fit = computeViewportFit(
+    raw.bounds,
+    viewportWidth,
+    viewportHeight,
+    fitPadding,
+  );
 
   const baseTransform = {
     origin: { x: 0, y: 0 },
@@ -65,7 +76,9 @@ export function buildR33ViewModel(options = {}) {
 
   const transforms = [baseTransform, finalTransform];
   const arcs = raw.arcs.map((arc) => mapArcToRenderArc(arc, transforms));
-  const polyline = raw.polyline.map((point) => applyTransforms(point, transforms));
+  const polyline = raw.polyline.map((point) =>
+    applyTransforms(point, transforms),
+  );
 
   return {
     seriesMode: mode,

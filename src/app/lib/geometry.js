@@ -32,12 +32,24 @@ export function transformPoint(point, transform = {}) {
 }
 
 export function applyTransforms(point, transforms = []) {
-  return transforms.reduce((acc, transform) => transformPoint(acc, transform), point);
+  return transforms.reduce(
+    (acc, transform) => transformPoint(acc, transform),
+    point,
+  );
 }
 
 export function computeBoundsFromArcs(arcs) {
   if (!Array.isArray(arcs) || arcs.length === 0) {
-    return { minX: -10, minY: -10, maxX: 10, maxY: 10, width: 20, height: 20, centerX: 0, centerY: 0 };
+    return {
+      minX: -10,
+      minY: -10,
+      maxX: 10,
+      maxY: 10,
+      width: 20,
+      height: 20,
+      centerX: 0,
+      centerY: 0,
+    };
   }
 
   let minX = Infinity;
@@ -56,7 +68,10 @@ export function computeBoundsFromArcs(arcs) {
   }
 
   return {
-    minX, minY, maxX, maxY,
+    minX,
+    minY,
+    maxX,
+    maxY,
     width: maxX - minX,
     height: maxY - minY,
     centerX: (minX + maxX) / 2,

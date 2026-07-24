@@ -7,7 +7,12 @@ export function buildViewBox(bounds, padding = 24) {
   return { x, y, width, height };
 }
 
-export function computeViewportFit(bounds, viewportWidth, viewportHeight, padding = 24) {
+export function computeViewportFit(
+  bounds,
+  viewportWidth,
+  viewportHeight,
+  padding = 24,
+) {
   const box = buildViewBox(bounds, padding);
   const vw = Math.max(1, Number(viewportWidth) || 1);
   const vh = Math.max(1, Number(viewportHeight) || 1);
