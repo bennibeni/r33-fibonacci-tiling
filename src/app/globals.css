@@ -3,3 +3,25 @@ body {
   padding: 0;
   box-sizing: border-box;
 }
+
+.projects-footer {
+  width: min(680px, 100%);
+  margin: 18px auto 0;
+  padding: 14px 18px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.projects-footer a {
+  color: #2563eb;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.projects-footer a:hover,
+.projects-footer a:focus-visible {
+  color: #111;
+  text-decoration: underline;
+}
