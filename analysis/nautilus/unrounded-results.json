@@ -1,0 +1,22 @@
+{
+  "q": 1.3233724455504032,
+  "q_slider": 1.3234,
+  "landmark_count": 40,
+  "image_size": [
+    2240,
+    1693
+  ],
+  "statistics": {
+    "mean_px": 7.68755480502098,
+    "rmse_px": 9.3680443816601,
+    "max_px": 23.556299015596302,
+    "median_px": 6.7920528359019645
+  },
+  "similarity_parameters": [
+    2028.0780848053328,
+    -125.00576720579397,
+    7.086510979276534,
+    -1.9944680287262269
+  ],
+  "note": "Exploratory manual tracing; these parameters are not the app's auto-fit."
+}

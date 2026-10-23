@@ -1,8 +1,15 @@
-import { buildBenSequence } from "./ben";
-import { buildBenArcs } from "./buildBenArcs";
-import { computeViewportFit } from "./fitViewport";
-import { applyTransforms, degToRad, pointsToPath, sampleArc } from "./geometry";
-import { getSeriesMode } from "./seriesModes";
+import { buildBenSequence, DEFAULT_GROWTH } from "./ben.js";
+import { buildBenArcs } from "./buildBenArcs.js";
+import { applyTransforms, degToRad, pointsToPath, sampleArc } from "./geometry.js";
+import { getSeriesMode } from "./seriesModes.js";
+
+function boundsFromPoints(points) {
+  const minX = Math.min(...points.map((point) => point.x));
+  const maxX = Math.max(...points.map((point) => point.x));
+  const minY = Math.min(...points.map((point) => point.y));
+  const maxY = Math.max(...points.map((point) => point.y));
+  return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+}
 
 function mapArcToRenderArc(arc, transforms) {
   const rawPoints = sampleArc(
@@ -28,8 +35,9 @@ function mapArcToRenderArc(arc, transforms) {
 export function buildR33ViewModel(options = {}) {
   const {
     termCount = 24,
-    q = 1.3182,
-    unit = 8,
+    q = DEFAULT_GROWTH,
+    roundRadii = false,
+    pixelsPerUnit = 1,
     rotationDeg = 0,
     viewportWidth = 1400,
     viewportHeight = 900,
@@ -39,42 +47,42 @@ export function buildR33ViewModel(options = {}) {
     flipVertical = true,
   } = options;
 
-  const mode = getSeriesMode();
-  const sequence = buildBenSequence(termCount, q);
-  const raw = buildBenArcs(sequence, unit);
+  const mode = getSeriesMode(roundRadii);
+  const sequence = buildBenSequence(termCount, q, roundRadii);
+  const raw = buildBenArcs(sequence, 1);
 
-  const fit = computeViewportFit(
-    raw.bounds,
-    viewportWidth,
-    viewportHeight,
-    fitPadding,
-  );
-
-  const baseTransform = {
-    origin: { x: 0, y: 0 },
-    scaleX: fit.scale,
-    scaleY: fit.scale,
-    rotationRad: 0,
-    translateX: fit.translateX,
-    translateY: fit.translateY,
-  };
-
-  const transformedRawOrigin = applyTransforms(rawOrigin, [baseTransform]);
   const anchor = {
     x: Number(backgroundAnchor?.x) || 0,
     y: Number(backgroundAnchor?.y) || 0,
   };
 
-  const finalTransform = {
-    origin: transformedRawOrigin,
+  const orientation = {
+    origin: rawOrigin,
     scaleX: 1,
     scaleY: flipVertical ? -1 : 1,
     rotationRad: degToRad(rotationDeg),
-    translateX: anchor.x - transformedRawOrigin.x,
-    translateY: anchor.y - transformedRawOrigin.y,
+    translateX: -rawOrigin.x,
+    translateY: -rawOrigin.y,
   };
 
-  const transforms = [baseTransform, finalTransform];
+  // Suggest a fit, but only apply it when the user explicitly requests it.
+  const orientedArcs = raw.arcs.map((arc) => mapArcToRenderArc(arc, [orientation]));
+  const orientedBounds = boundsFromPoints([
+    { x: 0, y: 0 },
+    ...orientedArcs.flatMap((arc) => arc.points),
+  ]);
+  const limits = [
+    [anchor.x - fitPadding, -orientedBounds.minX],
+    [viewportWidth - fitPadding - anchor.x, orientedBounds.maxX],
+    [anchor.y - fitPadding, -orientedBounds.minY],
+    [viewportHeight - fitPadding - anchor.y, orientedBounds.maxY],
+  ];
+  const suggestedPixelsPerUnit = Math.min(
+    ...(orientedArcs.length ? [] : [1]),
+    ...limits.filter(([, extent]) => extent > 0).map(([space, extent]) => space / extent),
+  );
+  const placement = { scale: pixelsPerUnit, translateX: anchor.x, translateY: anchor.y };
+  const transforms = [orientation, placement];
   const arcs = raw.arcs.map((arc) => mapArcToRenderArc(arc, transforms));
   const polyline = raw.polyline.map((point) =>
     applyTransforms(point, transforms),
@@ -85,12 +93,10 @@ export function buildR33ViewModel(options = {}) {
     sequence,
     arcs,
     polyline,
-    fitScale: fit.scale,
+    pixelsPerUnit,
+    suggestedPixelsPerUnit,
     modelOrigin: applyTransforms(rawOrigin, transforms),
-    bounds: {
-      width: viewportWidth,
-      height: viewportHeight,
-    },
+    bounds: boundsFromPoints(arcs.length ? arcs.flatMap((arc) => arc.points) : [anchor]),
     overlayImage: {
       x: 0,
       y: 0,

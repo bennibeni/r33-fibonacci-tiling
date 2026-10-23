@@ -1,4 +1,4 @@
-import { computeBoundsFromArcs } from "./geometry";
+import { computeBoundsFromArcs } from "./geometry.js";
 
 function buildQuarterArcFromStart(start, radius, dir) {
   switch (dir % 4) {

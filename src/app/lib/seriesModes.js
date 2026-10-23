@@ -1,13 +1,20 @@
 export const SERIES_MODE = {
-  key: "canonical",
-  label: "Forma canonica",
-  shortLabel: "Canonica",
+  key: "geometric",
+  label: "Progressione geometrica",
+  shortLabel: "Senza arrotondamento",
   a: 1,
-  formula: "Bₙ = round(qⁿ)",
+  formula: "Bₙ = qⁿ",
   description:
-    "Usa a = 1. È la definizione più semplice e naturale della serie.",
+    "Raggi senza arrotondamento, con rapporto costante q tra termini successivi.",
 };
 
-export function getSeriesMode() {
-  return SERIES_MODE;
+export function getSeriesMode(roundRadii = false) {
+  return roundRadii ? {
+    ...SERIES_MODE,
+    key: "rounded-geometric",
+    label: "Progressione geometrica arrotondata",
+    shortLabel: "Raggi interi",
+    formula: "Bₙ = round(qⁿ)",
+    description: "Raggi arrotondati all’intero più vicino per un confronto didattico.",
+  } : SERIES_MODE;
 }
